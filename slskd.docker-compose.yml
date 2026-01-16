@@ -1,0 +1,52 @@
+---
+name: slskd
+services:
+  # configure at ./slskd/slskd.yml
+  slskd:
+    image: slskd/slskd:latest
+    container_name: slskd
+    network_mode: "service:gluetun-slskd"
+    # ports:
+    #   - "5030:5030" #slskd
+    #   - "5031:5031"
+    #   - "50300:50300"
+    #   - "2234:2234"
+    volumes:
+      - ./slskd:/app:rw
+      - /mnt/raid/media/music:/music:rw
+      - /mnt/raid/media/slskd/downloads:/downloads/complete
+      - /mnt/raid/media/slskd/incomplete:/downloads/incomplete
+    restart: always
+    user: "947:947"
+    group_add:
+      - 949 #docker
+
+  # TODO: Port forwarding was working - was succesfully connecting
+  #   BUT would timeout when trying to download x_x
+
+  gluetun-slskd:
+    image: qmcgaw/gluetun
+    container_name: gluetun-slskd
+    cap_add:
+      - NET_ADMIN
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    volumes:
+      - ./gluetun/scripts:/glutun/scripts:ro
+      - ./slskd:/slskd:rw
+    ports:
+      - 8889:8888/tcp # HTTP proxy
+      - 8389:8388/tcp # Shadowsocks
+      - 8389:8388/udp # Shadowsocks
+      - "5030:5030" #slskd
+      - "5031:5031"
+      - "50300:50300"
+    environment:
+      - VPN_SERVICE_PROVIDER=protonvpn
+      - VPN_TYPE=wireguard
+      - WIREGUARD_PRIVATE_KEY=ILcVeRljYLEbN/2HFTOUPM66Ztf92KusOXgw+JltbmE=
+      - PORT_FORWARD_ONLY=on
+      - VPN_PORT_FORWARDING=on
+      - VPN_PORT_FORWARDING_LISTENING_PORT=50300 # slskd
+      # https://github.com/qdm12/gluetun-wiki/blob/main/setup/advanced/vpn-port-forwarding.md#qbittorrent-example
+      - VPN_PORT_FORWARDING_UP_COMMAND=/bin/sh -c "PORTS={{PORTS}}; PORT={{PORT}}; VPN_INTERFACE={{VPN_INTERFACE}}; /glutun/scripts/vpn-up-slskd.sh"

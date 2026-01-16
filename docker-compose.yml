@@ -1,0 +1,6 @@
+---
+include:
+  - jellyfin.docker-compose.yml
+  - qbittorrent.docker-compose.yml
+  - slskd.docker-compose.yml
+  - uppy.docker-compose.yml

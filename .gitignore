@@ -1,0 +1,6 @@
+slskd/**
+!slskd/slskd.yml
+!slskd/scripts/**
+jellyfin/**
+picard/**
+qbittorrent/**

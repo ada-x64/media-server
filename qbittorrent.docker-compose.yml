@@ -1,0 +1,46 @@
+---
+name: qbittorrent
+services:
+  qbittorrent:
+    image: lscr.io/linuxserver/qbittorrent:latest
+    network_mode: "service:gluetun"
+    container_name: qbittorrent
+    user: "0:0" # must be run as root
+    group_add:
+      - 949
+    environment:
+      - PUID=947
+      - PGID=947
+      - TZ=Etc/UTC
+      - WEBUI_PORT=8080
+      - TORRENTING_PORT=6881
+    volumes:
+      - /opt/media-server/qbittorrent/appdata:/config
+      - /mnt/raid/media/downloads:/downloads #optional
+    restart: unless-stopped
+
+  gluetun:
+    image: qmcgaw/gluetun
+    container_name: gluetun-qbittorrent
+    cap_add:
+      - NET_ADMIN
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    volumes:
+      - ./gluetun/scripts:/glutun/scripts:ro
+    ports:
+      - 8888:8888/tcp # HTTP proxy
+      - 8388:8388/tcp # Shadowsocks
+      - 8388:8388/udp # Shadowsocks
+      - 5421:8080 #qbittorrent
+      - 6881:6881
+      - 6881:6881/udp
+    environment:
+      - VPN_SERVICE_PROVIDER=protonvpn
+      - VPN_TYPE=wireguard
+      - WIREGUARD_PRIVATE_KEY=ILcVeRljYLEbN/2HFTOUPM66Ztf92KusOXgw+JltbmE=
+      - PORT_FORWARD_ONLY=on
+      - VPN_PORT_FORWARDING=on
+      # https://github.com/qdm12/gluetun-wiki/blob/main/setup/advanced/vpn-port-forwarding.md#qbittorrent-example
+      - VPN_PORT_FORWARDING_DOWN_COMMAND=/bin/sh -c "PORTS={{PORTS}}; PORT={{PORT}}; VPN_INTERFACE={{VPN_INTERFACE}}; /glutun/scripts/vpn_port_forward_down.sh"
+      - VPN_PORT_FORWARDING_UP_COMMAND=/bin/sh -c "PORTS={{PORTS}}; PORT={{PORT}}; VPN_INTERFACE={{VPN_INTERFACE}}; /glutun/scripts/vpn_port_forward_up.sh"

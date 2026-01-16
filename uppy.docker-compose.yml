@@ -1,0 +1,19 @@
+---
+name: uppy
+services:
+  uppy:
+    image: "ghcr.io/ada-x64/tus-uploader:latest"
+    container_name: "uppy"
+    ports:
+      - 5420:3000
+    volumes:
+      - /mnt/raid/media/uploads:/app/dest:rw
+      - ./uppy/config:/app/config:rw
+    environment:
+      - BETTER_AUTH_SECRET=SVnlfBVOJ10a42BZJjlvVvReVZYZqnfY
+      - BETTER_AUTH_URL=http://0.0.0.0:3000
+    restart: "always"
+    user: "947:947"
+    group_add:
+      - 949
+      - bun
