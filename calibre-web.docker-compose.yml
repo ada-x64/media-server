@@ -1,0 +1,44 @@
+#---
+#name: calibre-web
+#services:
+#  calibre-web:
+#    image: "lscr.io/linuxserver/calibre-web:latest"
+#    container_name: calibre-web
+#    ports:
+#      - 8083:8083
+#    volumes:
+#      - ./calibre-web/data:/config:rw
+#      - /mnt/raid/media/library:/books:rw
+#    restart: unless-stopped
+#    environment:
+#      - TZ=Etc/UTC
+#      - PUID=947
+#      - PGID=947
+#      - DOCKER_MODS=linuxserver/mods:universal-calibre
+#      - OAUTH_RELAX_TOKEN_SCOPE=1
+---
+services:
+  calibre-web-automated:
+    image: crocodilestick/calibre-web-automated:latest
+    container_name: calibre-web-automated
+    environment:
+      - PUID=947
+      - PGID=947
+      - TZ=UTC
+      # Hardcover API Key required for Hardcover as a Metadata Provider, get one here: https://docs.hardcover.app/api/getting-started/
+      - HARDCOVER_TOKEN=${HARDCOVER_TOKEN}
+      - NETWORK_SHARE_MODE=false
+      - CWA_PORT_OVERRIDE=8083
+    volumes:
+      # CW users migrating should stop their existing CW instance, make a copy of the config folder, and bind that here to carry over all of their user settings ect.
+      - ./calibre-web/config:/config
+      # This is an ingest dir, NOT a library one. Anything added here will be automatically added to your library according to the settings you have configured in CWA Settings page. All files placed here are REMOVED AFTER PROCESSING
+      - /mnt/raid/media/library-ingest/.cwa-queue:/cwa-book-ingest
+      # If you don't have an existing library, CWA will automatically create one at the bind provided here
+      - /mnt/raid/media/library/:/calibre-library
+      # If you use calibre plugins, you can bind your plugins folder here to have CWA attempt to add them to its workflow (WIP)
+      # If you are starting with a fresh install, you also need to copy customize.py.json to the Calibre config volume above, in /path/to/config/folder/.config/calibre/customize.py.json, see the note below for more info
+      - ./calibre-web/plugins:/config/.config/calibre/plugins
+    ports:
+      - 8083:8083
+    restart: unless-stopped

@@ -1,0 +1,19 @@
+[Unit]
+Description=Synchronize newly ingested Calibre books to Zotero
+After=network-online.target library-ingest-import.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=media
+Group=media
+EnvironmentFile=/opt/media-server/book-ingest/zotero.env
+ExecStart=/opt/media-server/book-ingest/sync-zotero-ingest.py --apply
+Nice=10
+IOSchedulingClass=idle
+PrivateTmp=true
+RestrictAddressFamilies=AF_UNIX AF_INET
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/mnt/raid/media/library-ingest /mnt/raid/media/library

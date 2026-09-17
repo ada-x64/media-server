@@ -1,0 +1,95 @@
+---
+services:
+  prowlarr:
+    image: lscr.io/linuxserver/prowlarr:latest
+    container_name: prowlarr
+    environment:
+      - PUID=947
+      - PGID=947
+      - TZ=Etc/UTC
+    volumes:
+      - ./prowlarr/config:/config
+    ports:
+      - 9696:9696
+    restart: unless-stopped
+
+  radarr:
+    image: lscr.io/linuxserver/radarr:latest
+    container_name: radarr
+    environment:
+      - PUID=947
+      - PGID=947
+      - TZ=Etc/UTC
+    volumes:
+      - ./radarr/config:/config
+      - /mnt/raid/media:/data
+    ports:
+      - 7878:7878
+    restart: unless-stopped
+
+  sonarr:
+    image: lscr.io/linuxserver/sonarr:latest
+    container_name: sonarr
+    environment:
+      - PUID=947
+      - PGID=947
+      - TZ=Etc/UTC
+    volumes:
+      - ./sonarr/config:/config
+      - /mnt/raid/media:/data
+    ports:
+      - 8989:8989
+    restart: unless-stopped
+
+  lidarr:
+    image: lscr.io/linuxserver/lidarr:latest
+    container_name: lidarr
+    environment:
+      - PUID=947
+      - PGID=947
+      - TZ=Etc/UTC
+    volumes:
+      - ./lidarr/config:/config
+      - /mnt/raid/media:/data
+    ports:
+      - 8686:8686
+    restart: unless-stopped
+
+  sabnzbd:
+    image: lscr.io/linuxserver/sabnzbd:latest
+    container_name: sabnzbd
+    environment:
+      - PUID=947
+      - PGID=947
+      - TZ=Etc/UTC
+    volumes:
+      - ./sabnzbd/config:/config
+      - /mnt/raid/media:/data
+    ports:
+      - 8085:8080
+    restart: unless-stopped
+
+  seerr:
+    image: ghcr.io/seerr-team/seerr:latest
+    init: true
+    container_name: seerr
+    user: "947:947"
+    environment:
+      - LOG_LEVEL=info
+      - TZ=Etc/UTC
+      - PORT=5055
+    ports:
+      - 5055:5055
+    volumes:
+      - ./seerr/config:/app/config
+    healthcheck:
+      test: wget --no-verbose --tries=1 --spider http://localhost:5055/api/v1/settings/public || exit 1
+      start_period: 20s
+      timeout: 3s
+      interval: 15s
+      retries: 3
+    security_opt:
+      - no-new-privileges
+    cap_drop:
+      - ALL
+    restart: unless-stopped

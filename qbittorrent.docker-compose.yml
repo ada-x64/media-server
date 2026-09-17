@@ -16,7 +16,10 @@ services:
       - TORRENTING_PORT=6881
     volumes:
       - /opt/media-server/qbittorrent/appdata:/config
-      - /mnt/raid/media/downloads:/downloads #optional
+      # Keep /downloads for existing torrent resume data; /data gives the Arr
+      # applications a consistent view for new downloads and hardlinks.
+      - /mnt/raid/media/downloads:/downloads
+      - /mnt/raid/media:/data
     restart: unless-stopped
 
   gluetun:

@@ -4,3 +4,26 @@ slskd/**
 jellyfin/**
 picard/**
 qbittorrent/**
+
+# Runtime state, generated reports, local credentials, and backups
+**/__pycache__/
+*.log
+*.bak
+*.bak.*
+backups/
+beets/library.db*
+beets/initial-duplicates.txt
+beets/library-audit.txt
+book-ingest/*.env
+book-ingest/audit/
+book-ingest/data/google-books-api-key
+book-ingest/data/openrouter-api-key
+book-ingest/data/openrouter-media-models
+calibre-web/
+koreader/
+lidarr/
+prowlarr/
+radarr/
+sabnzbd/
+seerr/config/
+sonarr/
