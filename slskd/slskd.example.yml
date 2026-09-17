@@ -150,7 +150,7 @@ web:
   authentication:
     disabled: false
     username: slskd
-    password: AD@p5!QmBC*^QVP*^^Xm
+    # password supplied by SLSKD_PASSWORD
 #     jwt:
 #       key: ~
 #       ttl: 604800000
@@ -193,12 +193,12 @@ soulseek:
   address: vps.slsknet.org
   # port: 53238
   username: ada-x64
-  password: 2T9aUnM9uNLcwWjzNaYUjKrbpH2mi&Nk9N@W6@Tsntgn7exBs!wtPH@EC!z7jqbXhcW8Aog*gTCZzSHd6DbmXTor9KA!ha!dHEhQKAVnz&!CJ$5Jc46i89E@*D#yn6Mp
+  # password supplied by SLSKD_SLSK_PASSWORD
   description: |
     A slskd user. https://github.com/slskd/slskd
   #picture: path/to/slsk-profile-picture.jpg
   listen_ip_address: 0.0.0.0
-  listen_port: 41145
+  listen_port: 50300
 #   listen_port: 50300
 #   diagnostic_level: Info
 #   distributed_network:

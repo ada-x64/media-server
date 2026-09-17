@@ -1,11 +1,15 @@
 ---
 name: slskd
 services:
-  # configure at ./slskd/slskd.yml
+  # First-time setup: cp ./slskd/slskd.example.yml ./slskd/slskd.yml
+  # The live file is ignored because VPN port forwarding updates it at runtime.
   slskd:
     image: slskd/slskd:latest
     container_name: slskd
     network_mode: "service:gluetun-slskd"
+    environment:
+      - SLSKD_PASSWORD=${SLSKD_PASSWORD:?set SLSKD_PASSWORD in .env}
+      - SLSKD_SLSK_PASSWORD=${SLSKD_SLSK_PASSWORD:?set SLSKD_SLSK_PASSWORD in .env}
     # ports:
     #   - "5030:5030" #slskd
     #   - "5031:5031"
@@ -44,7 +48,7 @@ services:
     environment:
       - VPN_SERVICE_PROVIDER=protonvpn
       - VPN_TYPE=wireguard
-      - WIREGUARD_PRIVATE_KEY=ILcVeRljYLEbN/2HFTOUPM66Ztf92KusOXgw+JltbmE=
+      - WIREGUARD_PRIVATE_KEY=${WIREGUARD_PRIVATE_KEY:?set WIREGUARD_PRIVATE_KEY in .env}
       - PORT_FORWARD_ONLY=on
       - VPN_PORT_FORWARDING=on
       # Soulseek advertises this port to peers, so keep the public and local

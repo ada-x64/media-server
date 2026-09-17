@@ -5,5 +5,5 @@ routes = ["GET /v1/portforward"]
 # Define an authentication method with its parameters
 auth = "basic"
 username = "myusername"
-password = "mypassword"
+password = "mypassword" # pragma: allowlist secret — placeholder, not a deployed credential
 

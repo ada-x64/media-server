@@ -41,7 +41,7 @@ services:
     environment:
       - VPN_SERVICE_PROVIDER=protonvpn
       - VPN_TYPE=wireguard
-      - WIREGUARD_PRIVATE_KEY=ILcVeRljYLEbN/2HFTOUPM66Ztf92KusOXgw+JltbmE=
+      - WIREGUARD_PRIVATE_KEY=${WIREGUARD_PRIVATE_KEY:?set WIREGUARD_PRIVATE_KEY in .env}
       - PORT_FORWARD_ONLY=on
       - VPN_PORT_FORWARDING=on
       # https://github.com/qdm12/gluetun-wiki/blob/main/setup/advanced/vpn-port-forwarding.md#qbittorrent-example
