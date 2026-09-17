@@ -206,6 +206,8 @@ class Classification:
     tags: list[str]
     categories_consulted: list[str]
     model: str
+    confidence: float | None = None
+    details: dict[str, Any] | None = None
 
 
 def classify(
@@ -329,7 +331,7 @@ def classify(
     }
     outside = [code for code in codes if code not in returned_codes]
     if outside:
-        raise ValueError(f"Sonnet returned code(s) outside consulted categories: {', '.join(outside)}")
+        raise ValueError(f"Model returned code(s) outside consulted categories: {', '.join(outside)}")
     if not isinstance(reason, str) or not reason.strip():
         raise ValueError("Model returned no classification reason")
     tags = [f"BISAC {code} — {labels[code]}" for code in codes]

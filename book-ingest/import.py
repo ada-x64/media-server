@@ -18,7 +18,7 @@ from dataclasses import asdict
 from datetime import datetime, timezone
 from pathlib import Path
 
-import bisac_openrouter as bisac
+import bisac
 
 INGEST_ROOT = Path(os.environ.get("INGEST_ROOT", "/mnt/raid/media/library-ingest"))
 LIBRARY = Path(os.environ.get("CALIBRE_LIBRARY", "/mnt/raid/media/library"))

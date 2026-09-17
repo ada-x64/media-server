@@ -19,6 +19,7 @@ book-ingest/audit/
 book-ingest/data/google-books-api-key
 book-ingest/data/openrouter-api-key
 book-ingest/data/openrouter-media-models
+book-ingest/data/typesafe-api-key
 calibre-web/
 koreader/
 lidarr/

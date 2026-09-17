@@ -14,7 +14,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-import bisac_openrouter as bisac
+import bisac
 
 IMPORT_SPEC = importlib.util.spec_from_file_location("book_ingest_import", HERE / "import.py")
 book_import = importlib.util.module_from_spec(IMPORT_SPEC)

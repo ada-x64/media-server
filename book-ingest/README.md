@@ -26,18 +26,28 @@ resulting Calibre library directly. `calibre-jellyfin-sync.timer` can mirror the
 
 ## BISAC classification
 
-`bisac_openrouter.py` classifies each exact-ISBN book once during ingestion. It
-sends file/OPF metadata and non-authoritative Google Books hints to the pinned
-OpenRouter model `deepseek/deepseek-v4-flash-0731`. The model first receives the
-53 BISAC categories, requests the complete official headings for the relevant
+`bisac.py` selects the classifier named by `BISAC_BACKEND` (`openrouter` by
+default, or `typesafe`). Both backends classify each exact-ISBN book once during
+ingestion from bounded file/OPF metadata and non-authoritative, exact-ISBN
+Google Books hints.
+
+The OpenRouter backend uses `deepseek/deepseek-v4-flash-0731`. It first receives
+the 53 BISAC categories, requests the complete official headings for relevant
 categories through a tool call, and returns one to three primary-first codes
 plus a short reason.
 
-Local code performs no semantic ranking. It validates every returned code
-against `data/bisac_subject_headings.json`, removes a redundant `General`
-heading when a specific heading in the same branch was also selected, and
-constructs exact official labels. There is no model-response cache. Every
-successful decision and its evidence is appended to
+The TypeSafe backend uses `jev-latest`. Since a TypeSafe Choice accepts at most
+255 options, it builds a tree from the 5,861 local headings and performs a
+bounded beam search through direct-child Choices. A final Choice selects the
+primary subject and independent Nouls decide which candidates qualify as
+secondary subjects. Jev does not generate prose; code creates a deterministic
+reason containing the selected codes and confidence values.
+
+Local code validates every returned code against
+`data/bisac_subject_headings.json`, removes a redundant `General` heading when a
+specific heading in the same branch was also selected, and constructs exact
+official labels. There is no model-response cache. Every successful decision
+and its evidence is appended to
 `/mnt/raid/media/library-ingest/bisac-audit.jsonl`.
 
 Audit and Zotero tags use `BISAC CODE — OFFICIAL LABEL`. Because Calibre uses
@@ -47,13 +57,43 @@ Classification/API failures do not block an otherwise valid Calibre import.
 
 Configuration defaults to:
 
-- `data/bisac_subject_headings.json`
-- `data/google-books-api-key`
-- `data/openrouter-media-models`
-- model `deepseek/deepseek-v4-flash-0731`
+- backend `openrouter`;
+- `data/bisac_subject_headings.json`;
+- `data/google-books-api-key`;
+- `data/openrouter-media-models` and model `deepseek/deepseek-v4-flash-0731`;
+- `data/typesafe-api-key` and model `jev-latest`.
 
-Override these with `BISAC_AUTHORITY`, `GOOGLE_BOOKS_API_KEY_FILE`,
-`OPENROUTER_API_KEY_FILE`, and `OPENROUTER_MODEL`.
+Override these with `BISAC_BACKEND`, `BISAC_AUTHORITY`,
+`GOOGLE_BOOKS_API_KEY_FILE`, `OPENROUTER_API_KEY_FILE`, `OPENROUTER_MODEL`,
+`TYPESAFE_API_KEY_FILE`, and `TYPESAFE_MODEL`. Jev tuning variables are
+`TYPESAFE_BISAC_BEAM_WIDTH` (default 5), `TYPESAFE_BISAC_SHORTLIST_SIZE`
+(default 5), `TYPESAFE_BISAC_PRIMARY_CONFIDENCE` (default 0.5), and
+`TYPESAFE_BISAC_SECONDARY_PROBABILITY` (default 0.5). Calibrate the thresholds
+against reviewed books before relying on them for unattended writes.
+
+The TypeSafe key file must be readable by the `media` service account and not
+world-readable. For example:
+
+```bash
+sudo install -o media -g media -m 640 /path/to/key \
+  /opt/media-server/book-ingest/data/typesafe-api-key
+```
+
+Run a read-only comparison against historical audit inputs before switching:
+
+```bash
+cd /opt/media-server/book-ingest
+sudo -u media ./evaluate_bisac_backends.py --limit 10 \
+  --output /tmp/bisac-backend-comparison.json
+```
+
+This uses the recorded OpenRouter result unless `--rerun-openrouter` is passed.
+Agreement with that result is not ground truth; manually review disagreements.
+For accuracy metrics, pass `--gold reviewed.json`, where the JSON is an object
+mapping each ISBN to a primary-first list of accepted BISAC codes. The report
+also includes Jev latency and token totals. Set `BISAC_BACKEND=typesafe` in the
+import service environment to cut over, or set it back to `openrouter` to roll
+back.
 
 ## Zotero ingestion synchronization
 
@@ -82,6 +122,9 @@ journalctl -u zotero-ingest-sync.service
 sudo systemctl start library-ingest-import.service
 sudo systemctl start zotero-ingest-sync.service
 PYTHONPYCACHEPREFIX=/tmp/bisac-pycache python3 -m unittest -v \
+  /opt/media-server/book-ingest/test_bisac.py \
   /opt/media-server/book-ingest/test_bisac_openrouter.py \
+  /opt/media-server/book-ingest/test_bisac_taxonomy.py \
+  /opt/media-server/book-ingest/test_bisac_typesafe.py \
   /opt/media-server/book-ingest/test_sync_zotero_ingest.py
 ```
